@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusMate AI — Your Study Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --bg: #F6F7FA;
+    --surface: #FFFFFF;
+    --surface-2: #EEF1F7;
+    --ink: #1A2238;
+    --ink-soft: #4A5372;
+    --muted: #707A93;
+    --border: #E3E6EE;
+    --border-soft: #EDEFF5;
+
+    --primary: #2952E3;
+    --primary-dark: #1E3EB8;
+    --primary-tint: #E8ECFC;
+
+    --accent: #E8590C;
+    --accent-dark: #C6480A;
+    --accent-tint: #FCEAE0;
+
+    --success: #12805C;
+    --success-tint: #E1F4EC;
+
+    --warn: #9A6B00;
+    --warn-tint: #FBF0D6;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+
+    --shadow-1: 0 1px 2px rgba(20,24,40,.05), 0 1px 1px rgba(20,24,40,.04);
+    --shadow-2: 0 10px 28px rgba(24,29,54,.09);
+
+    --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    --sidebar-w: 248px;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+  img,svg{ display:block; }
+  button{ font-family: inherit; }
+  :focus-visible{ outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  h1,h2,h3,h4{ font-family: var(--font-display); font-weight: 600; margin: 0; color: var(--ink); }
+  p{ margin: 0; }
+
+  /* ============ LAYOUT SHELL ============ */
+  .app{
+    display:flex;
+    min-height: 100vh;
+  }
+
+  /* ---- Sidebar (desktop) ---- */
+  .sidebar{
+    width: var(--sidebar-w);
+    flex-shrink:0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 28px 18px;
+    display:flex;
+    flex-direction: column;
+    position: sticky;
+    top:0;
+    height: 100vh;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 0 8px 26px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .brand-mark{
+    width: 34px; height:34px; border-radius: 9px;
+    background: linear-gradient(150deg, var(--primary), var(--primary-dark));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family: var(--font-display); font-weight:700; font-size:16px;
+    flex-shrink:0;
+  }
+  .brand-text{ line-height:1.15; }
+  .brand-text strong{ display:block; font-family: var(--font-display); font-size:16px; font-weight:600; color: var(--ink); }
+  .brand-text span{ display:block; font-size:11.5px; color: var(--muted); margin-top:1px; }
+
+  .nav{ display:flex; flex-direction:column; gap:3px; }
+  .nav-item{
+    display:flex; align-items:center; gap:11px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
+    background: transparent;
+    border: none;
+    text-align:left;
+    cursor:pointer;
+    font-size: 14.5px;
+    font-weight: 500;
+    width:100%;
+    transition: background .15s ease, color .15s ease;
+  }
+  .nav-item svg{ width:19px; height:19px; flex-shrink:0; }
+  .nav-item:hover{ background: var(--surface-2); color: var(--ink); }
+  .nav-item.active{ background: var(--primary-tint); color: var(--primary-dark); font-weight:600; }
+
+  .sidebar-foot{
+    margin-top:auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 12px;
+    color: var(--muted);
+    line-height:1.5;
+  }
+  .sidebar-foot b{ color: var(--ink-soft); }
+
+  /* ---- Main column ---- */
+  .main{
+    flex:1;
+    min-width:0;
+    padding: 30px 34px 100px;
+  }
+  .topbar{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap: 20px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+  .topbar h1{ font-size: 26px; letter-spacing:-0.01em; }
+  .topbar .sub{ color: var(--muted); font-size: 14px; margin-top:5px; max-width:56ch; }
+  .proto-pill{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size: 12px; font-weight:600; color: var(--accent-dark);
+    background: var(--accent-tint);
+    border: 1px solid #F3CBAE;
+    padding: 5px 10px 5px 8px;
+    border-radius: 999px;
+    white-space:nowrap;
+  }
+  .proto-pill .dot{ width:6px; height:6px; border-radius:50%; background: var(--accent); }
+
+  .view{ display:none; }
+  .view.active{ display:block; animation: viewIn .35s ease; }
+  @keyframes viewIn{ from{ opacity:0; transform: translateY(6px); } to{ opacity:1; transform:none; } }
+
+  /* ============ MOBILE TAB BAR ============ */
+  .mobile-topbar{ display:none; }
+  .mobile-tabbar{ display:none; }
+
+  /* ============ SHARED COMPONENTS ============ */
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-1);
+  }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-size: 14.5px; font-weight:600;
+    padding: 11px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor:pointer;
+    transition: transform .08s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{ transform: scale(.98); }
+  .btn-primary{ background: var(--primary); color:#fff; }
+  .btn-primary:hover{ background: var(--primary-dark); }
+  .btn-ghost{ background: var(--surface); color: var(--ink-soft); border-color: var(--border); }
+  .btn-ghost:hover{ background: var(--surface-2); }
+  .btn-accent{ background: var(--accent); color:#fff; }
+  .btn-accent:hover{ background: var(--accent-dark); }
+  .btn-sm{ padding: 7px 12px; font-size: 13px; }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  input[type="text"], input[type="number"], input[type="time"], select, textarea{
+    font-family: inherit;
+    font-size: 14.5px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    width:100%;
+  }
+  input:focus, select:focus, textarea:focus{ border-color: var(--primary); }
+  label{ font-size: 13px; font-weight:600; color: var(--ink-soft); display:block; margin-bottom:6px; }
+
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size: 13px; font-weight:600;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .chip:hover{ border-color: var(--primary); color: var(--primary-dark); }
+  .chip.active{ background: var(--primary); border-color: var(--primary); color:#fff; }
+
+  /* ============ DASHBOARD ============ */
+  .hero{
+    background: linear-gradient(120deg, var(--ink) 0%, #232B4D 55%, var(--primary-dark) 130%);
+    border-radius: var(--radius-lg);
+    padding: 34px 36px;
+    color: #fff;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap: 24px;
+    flex-wrap:wrap;
+    position: relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:220px; height:220px; border-radius:50%;
+    background: radial-gradient(circle, rgba(255,255,255,.10), transparent 70%);
+  }
+  .hero-left{ position:relative; z-index:1; max-width: 520px; }
+  .hero-eyebrow{ font-size:13px; color: #C7CFFB; margin-bottom:8px; }
+  .hero h2{ color:#fff; font-size: 28px; line-height:1.25; }
+  .hero-name-input{
+    background: transparent; border:none; border-bottom: 1px dashed rgba(255,255,255,.5);
+    color:#fff; font-family: var(--font-display); font-weight:600; font-size: 28px;
+    padding: 0 2px; width: 160px;
+  }
+  .hero-name-input:focus{ outline:none; border-bottom-color:#fff; }
+  .hero p.tip{ color: #D8DDF7; margin-top: 12px; font-size: 14.5px; max-width: 46ch; line-height:1.55; }
+  .hero-tip-row{ display:flex; align-items:flex-start; gap:10px; margin-top:14px; }
+  .hero-actions{ position:relative; z-index:1; display:flex; flex-direction:column; gap:10px; }
+
+  .stats-row{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .stat-card{
+    padding: 18px 20px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .stat-card .num{ font-family: var(--font-display); font-size: 30px; font-weight:600; }
+  .stat-card .lbl{ font-size: 13px; color: var(--muted); }
+  .stat-card.a .num{ color: var(--primary); }
+  .stat-card.b .num{ color: var(--accent); }
+  .stat-card.c .num{ color: var(--success); }
+
+  .section-label{
+    font-size: 13px; font-weight:700; color: var(--ink-soft);
+    margin: 30px 0 14px;
+  }
+
+  .quick-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .quick-card{
+    padding: 20px;
+    cursor:pointer;
+    text-align:left;
+    display:flex; flex-direction:column; gap:10px;
+    transition: box-shadow .15s ease, transform .1s ease;
+  }
+  .quick-card:hover{ box-shadow: var(--shadow-2); transform: translateY(-2px); }
+  .quick-icon{
+    width:38px; height:38px; border-radius: 10px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .quick-icon svg{ width:19px; height:19px; }
+  .quick-card h4{ font-size: 15.5px; }
+  .quick-card p{ font-size: 13px; color: var(--muted); line-height:1.5; }
+
+  /* ============ ASSISTANT ============ */
+  .assist-layout{ display:grid; grid-template-columns: 1fr; gap: 20px; }
+  .assist-input-card{ padding: 22px; }
+  .assist-input-row{ display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+  .assist-input-row input{ flex:1; min-width: 220px; }
+  .sample-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top: 14px; }
+
+  .answer-card{ padding: 24px; border-left: 4px solid var(--primary); }
+  .answer-card .kicker{ font-size:12.5px; font-weight:700; color: var(--primary); margin-bottom: 6px; }
+  .answer-card h3{ font-size: 19px; margin-bottom: 12px; }
+  .answer-block{ margin-top: 14px; }
+  .answer-block h5{ font-size: 12.5px; font-weight:700; color: var(--ink-soft); margin-bottom:5px; }
+  .answer-block p{ font-size: 14.5px; line-height:1.65; color: var(--ink-soft); max-width: 72ch; }
+  .answer-block code{
+    background: var(--surface-2); padding:1px 6px; border-radius:5px; font-size:13px;
+  }
+  .answer-points{ margin: 0; padding-left: 20px; max-width: 68ch; }
+  .answer-points li{ font-size: 14.5px; line-height:1.65; color: var(--ink-soft); margin-bottom: 5px; }
+  .answer-practice{
+    background: var(--primary-tint);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-top: 16px;
+  }
+  .answer-practice h5{ color: var(--primary-dark); }
+  .answer-practice p{ color: var(--ink); font-weight: 500; }
+
+  .history-list{ display:flex; flex-direction:column; gap:10px; }
+  .history-item{
+    padding: 14px 16px; display:flex; justify-content:space-between; align-items:center; gap: 12px; cursor:pointer;
+  }
+  .history-item:hover{ border-color: var(--primary); }
+  .history-item .q{ font-size: 14px; font-weight:600; }
+  .history-item .t{ font-size: 12px; color: var(--muted); flex-shrink:0; }
+
+  .empty-note{ font-size: 13.5px; color: var(--muted); padding: 6px 2px; }
+
+  /* ============ PLANNER ============ */
+  .planner-layout{ display:grid; grid-template-columns: 380px 1fr; gap: 22px; align-items:start; }
+  @media (max-width: 980px){ .planner-layout{ grid-template-columns: 1fr; } }
+
+  .planner-form{ padding: 22px; display:flex; flex-direction:column; gap:16px; }
+  .field-row{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .subject-row{
+    display:grid; grid-template-columns: 1fr 108px 32px; gap:8px; align-items:center;
+  }
+  .subject-row + .subject-row{ margin-top: 8px; }
+  .remove-btn{
+    width:32px; height:36px; border-radius: var(--radius-sm); border:1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .remove-btn:hover{ background: var(--accent-tint); color: var(--accent-dark); border-color:#F3CBAE; }
+
+  .schedule-card{ padding: 24px; }
+  .schedule-summary{
+    display:flex; gap: 22px; flex-wrap:wrap; margin-bottom: 20px; padding-bottom:18px; border-bottom:1px solid var(--border-soft);
+  }
+  .schedule-summary .item .n{ font-family: var(--font-display); font-size:22px; font-weight:600; }
+  .schedule-summary .item .l{ font-size:12px; color: var(--muted); }
+
+  .timeline{ position: relative; padding-left: 26px; }
+  .timeline::before{
+    content:""; position:absolute; left:9px; top:6px; bottom:6px; width:2px; background: var(--border);
+  }
+  .tl-item{ position:relative; padding-bottom: 20px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-dot{
+    position:absolute; left:-26px; top:3px; width:18px; height:18px; border-radius:50%;
+    border: 3px solid var(--surface); background: var(--primary);
+  }
+  .tl-item.break .tl-dot{ background: var(--muted); }
+  .tl-time{ font-size: 12px; font-weight:700; color: var(--muted); letter-spacing:.01em; }
+  .tl-title{ font-size: 15px; font-weight:600; margin-top:2px; }
+  .tl-meta{ font-size: 12.5px; color: var(--muted); margin-top:2px; }
+  .tl-tag{
+    display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:8px; vertical-align:middle;
+  }
+  .tag-high{ background: var(--accent-tint); color: var(--accent-dark); }
+  .tag-medium{ background: var(--primary-tint); color: var(--primary-dark); }
+  .tag-low{ background: var(--success-tint); color: var(--success); }
+
+  /* ============ INTERVIEW ============ */
+  .interview-top{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  .progress-wrap{ display:flex; align-items:center; gap:10px; min-width: 220px; }
+  .progress-track{ flex:1; height:8px; border-radius:999px; background: var(--surface-2); overflow:hidden; }
+  .progress-fill{ height:100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius:999px; transition: width .3s ease; }
+  .progress-label{ font-size:12.5px; color: var(--muted); white-space:nowrap; }
+
+  .filter-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 20px; }
+
+  .q-list{ display:flex; flex-direction:column; gap:12px; }
+  .q-card{ padding: 0; overflow:hidden; }
+  .q-head{
+    display:flex; align-items:flex-start; gap:14px; padding: 16px 18px; cursor:pointer; width:100%; background:none; border:none; text-align:left;
+  }
+  .q-check{
+    width:22px; height:22px; border-radius:7px; border:2px solid var(--border); flex-shrink:0; margin-top:2px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; background:#fff;
+  }
+  .q-check.checked{ background: var(--success); border-color: var(--success); }
+  .q-check svg{ width:13px; height:13px; color:#fff; display:none; }
+  .q-check.checked svg{ display:block; }
+  .q-head-main{ flex:1; min-width:0; }
+  .q-cat{ font-size:11.5px; font-weight:700; color: var(--primary); margin-bottom:4px; }
+  .q-title{ font-size: 15px; font-weight:600; line-height:1.45; }
+  .q-caret{ flex-shrink:0; width:18px; height:18px; color: var(--muted); transition: transform .2s ease; margin-top:3px; }
+  .q-card.open .q-caret{ transform: rotate(180deg); }
+  .q-body{ display:none; padding: 0 18px 18px 54px; }
+  .q-card.open .q-body{ display:block; }
+  .q-body p{ font-size: 14px; line-height:1.65; color: var(--ink-soft); max-width: 70ch; }
+  .q-card.practiced{ border-color: #BFE3D2; background: linear-gradient(180deg, var(--success-tint), var(--surface) 60px); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px){
+    .stats-row{ grid-template-columns: 1fr 1fr; }
+    .quick-grid{ grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 760px){
+    .sidebar{ display:none; }
+    .main{ padding: 0 16px 90px; }
+    .mobile-topbar{
+      display:flex; align-items:center; gap:10px; justify-content:space-between;
+      padding: 16px 2px 10px; position: sticky; top:0; background: var(--bg); z-index: 20;
+    }
+    .mobile-brand{ display:flex; align-items:center; gap:9px; }
+    .topbar{ margin-bottom: 20px; }
+    .topbar h1{ font-size:22px; }
+    .stats-row{ grid-template-columns: 1fr; }
+    .quick-grid{ grid-template-columns: 1fr; }
+    .hero{ padding: 26px 22px; flex-direction:column; align-items:flex-start; }
+    .hero-actions{ flex-direction:row; flex-wrap:wrap; }
+    .field-row{ grid-template-columns: 1fr; }
+    .subject-row{ grid-template-columns: 1fr 96px 32px; }
+
+    .mobile-tabbar{
+      display:flex; position:fixed; bottom:0; left:0; right:0; z-index: 30;
+      background: var(--surface); border-top:1px solid var(--border);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      justify-content:space-around;
+      box-shadow: 0 -6px 18px rgba(20,24,40,.06);
+    }
+    .tab-btn{
+      display:flex; flex-direction:column; align-items:center; gap:3px;
+      background:none; border:none; color: var(--muted); font-size: 11px; font-weight:600;
+      padding: 4px 10px; border-radius:10px; cursor:pointer;
+    }
+    .tab-btn svg{ width:20px; height:20px; }
+    .tab-btn.active{ color: var(--primary); }
+  }
+
+  @media (max-width: 480px){
+    .answer-card{ padding:18px; }
+    .schedule-card{ padding:18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR (desktop) ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div class="brand-text">
+        <strong>CampusMate AI</strong>
+        <span>Study companion prototype</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav-desktop">
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="assistant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3 2 .8-3.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+        Study Assistant
+      </button>
+      <button class="nav-item" data-view="planner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>
+        Study Planner
+      </button>
+      <button class="nav-item" data-view="interview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="13" rx="5"/><path d="M4.5 11.5a7.5 7.5 0 0 0 15 0M12 19v3M9 22h6"/></svg>
+        Interview Prep
+      </button>
+    </nav>
+    
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <div class="mobile-topbar">
+      <div class="mobile-brand">
+        <div class="brand-mark" style="width:28px;height:28px;font-size:13px;">C</div>
+        <strong style="font-family:var(--font-display); font-size:15px;">CampusMate AI</strong>
+      </div>
+    </div>
+
+    <!-- ---------- DASHBOARD ---------- -->
+    <section class="view active" id="view-dashboard">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-eyebrow" id="greeting-time">Good afternoon</div>
+          <h2>Welcome back, <input id="student-name" class="hero-name-input" value="Student" maxlength="16"/></h2>
+          <div class="hero-tip-row">
+            <p class="tip" id="tip-text">Tip: Review your notes within 24 hours of a lecture — it cuts re-learning time dramatically.</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="newTip()">New tip</button>
+          <button class="btn btn-ghost" style="background:rgba(255,255,255,.1); color:#fff; border-color:rgba(255,255,255,.35);" onclick="goTo('planner')">Plan today</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="card stat-card a">
+          <div class="num" id="stat-subjects">3</div>
+          <div class="lbl">Subjects in your planner</div>
+        </div>
+        <div class="card stat-card b">
+          <div class="num" id="stat-hours">0 hrs</div>
+          <div class="lbl">Study hours logged this week</div>
+        </div>
+        <div class="card stat-card c">
+          <div class="num" id="stat-practiced">0/<span id="stat-practiced-total">0</span></div>
+          <div class="lbl">Interview questions practiced</div>
+        </div>
+      </div>
+
+      <div class="section-label">Jump back in</div>
+      <div class="quick-grid">
+        <button class="card quick-card" onclick="goTo('assistant')">
+          <div class="quick-icon" style="background:var(--primary-tint);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary-dark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3 2 .8-3.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+          </div>
+          <h4>Ask the Study Assistant</h4>
+          <p>Get a plain-language explanation of any CSE concept, instantly.</p>
+        </button>
+        <button class="card quick-card" onclick="goTo('planner')">
+          <div class="quick-icon" style="background:var(--accent-tint);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-dark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>
+          </div>
+          <h4>Build today's schedule</h4>
+          <p>Enter your subjects and free hours to get a time-blocked plan.</p>
+        </button>
+        <button class="card quick-card" onclick="goTo('interview')">
+          <div class="quick-icon" style="background:var(--success-tint);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="13" rx="5"/><path d="M4.5 11.5a7.5 7.5 0 0 0 15 0M12 19v3M9 22h6"/></svg>
+          </div>
+          <h4>Practice interview questions</h4>
+          <p>Work through core CSE technical questions by category.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ---------- STUDY ASSISTANT ---------- -->
+    <section class="view" id="view-assistant">
+      <div class="topbar">
+        <div>
+          <h1>Study Assistant</h1>
+          <div class="sub">Ask about any core CSE topic and get a simple, structured explanation with an example.</div>
+        </div>
+        <div class="proto-pill"><span class="dot"></span>Simulated response engine — a real deployment would call the Claude API</div>
+      </div>
+
+      <div class="assist-layout">
+        <div class="card assist-input-card">
+          <label for="assist-input">Your question</label>
+          <div class="assist-input-row">
+            <input type="text" id="assist-input" placeholder="e.g. What is the difference between a process and a thread?" onkeydown="if(event.key==='Enter'){askAssistant();}"/>
+            <button class="btn btn-primary" onclick="askAssistant()">Get explanation</button>
+          </div>
+          <div class="sample-chips">
+            <span class="chip" onclick="quickAsk('What is DBMS?')">What is DBMS?</span>
+            <span class="chip" onclick="quickAsk('What is a primary key?')">Primary key</span>
+            <span class="chip" onclick="quickAsk('What is encapsulation?')">What is encapsulation?</span>
+            <span class="chip" onclick="quickAsk('Explain deadlock')">Explain deadlock</span>
+            <span class="chip" onclick="quickAsk('What is database normalization?')">Normalization</span>
+            <span class="chip" onclick="quickAsk('Difference between TCP and UDP')">TCP vs UDP</span>
+            <span class="chip" onclick="quickAsk('Explain recursion')">Explain recursion</span>
+          </div>
+        </div>
+
+        <div id="answer-slot"></div>
+
+        <div>
+          <div class="section-label">Recent questions</div>
+          <div class="history-list" id="history-list">
+            <div class="empty-note">Your questions from this session will appear here.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- STUDY PLANNER ---------- -->
+    <section class="view" id="view-planner">
+      <div class="topbar">
+        <div>
+          <h1>Study Planner</h1>
+          <div class="sub">Add your subjects, set a priority, and tell CampusMate how much time you have — it builds a time-blocked plan for today.</div>
+        </div>
+      </div>
+
+      <div class="planner-layout">
+        <div class="card planner-form">
+          <div class="field-row">
+            <div>
+              <label for="planner-start">Start time</label>
+              <input type="time" id="planner-start" value="16:00">
+            </div>
+            <div>
+              <label for="planner-hours">Hours available today</label>
+              <input type="number" id="planner-hours" value="4" min="1" max="12" step="0.5">
+            </div>
+          </div>
+
+          <div>
+            <label>Subjects &amp; priority</label>
+            <div id="subject-rows"></div>
+            <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="addSubjectRow()">+ Add subject</button>
+          </div>
+
+          <button class="btn btn-accent" onclick="generateSchedule()">Generate schedule</button>
+        </div>
+
+        <div class="card schedule-card" id="schedule-output">
+          <div class="empty-note">Fill in your subjects and hours, then generate a schedule to see it here.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- INTERVIEW PREP ---------- -->
+    <section class="view" id="view-interview">
+      <div class="topbar">
+        <div>
+          <h1>Interview Preparation</h1>
+          <div class="sub">Core technical questions CSE students commonly face — by category, with model answers.</div>
+        </div>
+      </div>
+
+      <div class="interview-top">
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+          <div class="progress-label"><span id="progress-text">0 of 0</span> practiced</div>
+        </div>
+      </div>
+
+      <div class="filter-row" id="filter-row"></div>
+
+      <div class="q-list" id="q-list"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================== MOBILE TAB BAR ===================== -->
+  <nav class="mobile-tabbar" id="nav-mobile">
+    <button class="tab-btn active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </button>
+    <button class="tab-btn" data-view="assistant">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3 2 .8-3.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+      Assistant
+    </button>
+    <button class="tab-btn" data-view="planner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>
+      Planner
+    </button>
+    <button class="tab-btn" data-view="interview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="13" rx="5"/><path d="M4.5 11.5a7.5 7.5 0 0 0 15 0M12 19v3M9 22h6"/></svg>
+      Interview
+    </button>
+  </nav>
+
+</div>
+
+<script>
+/* ================= STATE ================= */
+const state = {
+  interviewPracticed: new Set(),
+  historyCount: 0,
+  subjectsCount: 3
+};
+
+/* ================= NAVIGATION ================= */
+function goTo(view){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ================= DASHBOARD ================= */
+const tips = [
+  "Tip: Review your notes within 24 hours of a lecture — it cuts re-learning time dramatically.",
+  "Tip: Teach a concept out loud to an imaginary classmate — it exposes gaps fast.",
+  "Tip: Study your hardest subject when your energy is highest, not last.",
+  "Tip: Use active recall — close the notes and try to write what you remember.",
+  "Tip: Break big topics into 25-minute focus blocks with short breaks between.",
+  "Tip: Solve one interview question a day — consistency beats cramming.",
+  "Tip: Group similar problems together so you learn the pattern, not just the answer."
+];
+let tipIndex = 0;
+function newTip(){
+  tipIndex = (tipIndex + 1) % tips.length;
+  document.getElementById('tip-text').textContent = tips[tipIndex];
+}
+function setGreeting(){
+  const h = new Date().getHours();
+  const el = document.getElementById('greeting-time');
+  el.textContent = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+}
+
+function updateDashboardStats(){
+  document.getElementById('stat-subjects').textContent = state.subjectsCount;
+  document.getElementById('stat-practiced').firstChild.textContent = state.interviewPracticed.size + '/';
+  document.getElementById('stat-practiced-total').textContent = ALL_QUESTIONS.length;
+}
+
+/* ================= STUDY ASSISTANT ================= */
+const KB = [
+  { kw:['dbms','database management system','what is a database','relational database'], title:'DBMS (Database Management System)', explain:'A DBMS is software that lets you create, store, organize, and retrieve data in a structured way, instead of managing raw files yourself. It sits between the user/application and the actual data, handling storage, security, and consistency.', example:'A college uses a DBMS (like MySQL or PostgreSQL) to store student records — the admin office, exam cell, and library all query the same underlying data instead of keeping separate spreadsheets.', points:['Manages data through tables, and lets multiple users access it safely at the same time.','Provides built-in tools for security, backup, and enforcing rules (like "roll number must be unique").','Popular examples: MySQL, PostgreSQL, Oracle, and SQLite.'], practice:'Name two things a DBMS handles for you that a plain text file cannot.' },
+  { kw:['primary key','foreign key'], title:'Primary Key & Foreign Key', explain:'A primary key is a column (or set of columns) that uniquely identifies each row in a table — it can never be null or repeated. A foreign key is a column in one table that references a primary key in another table, creating a link between them.', example:'In a Students table, `student_id` is the primary key. In an Enrollments table, `student_id` appears again as a foreign key, linking each enrollment back to the correct student.', points:['A table can have only one primary key, but many foreign keys.','Foreign keys are how relational databases connect related tables together.','Primary keys are automatically indexed, which speeds up lookups.'], practice:'Why can two students never share the same primary key value?' },
+  { kw:['encapsulation'], title:'Encapsulation', explain:'Encapsulation means bundling data (fields) and the methods that work on that data into a single unit — a class — and hiding the internal details from the outside world.', example:'A BankAccount class keeps `balance` private and only exposes `deposit()` and `withdraw()` methods, so outside code can never set balance directly to an invalid value.', points:['Achieved using access modifiers like `private` and `public`.','Protects an object\'s internal state from accidental or invalid changes.','Makes it easier to change internal code later without breaking other parts of the program.'], practice:'Why is it risky to make every field in a class `public`?' },
+  { kw:['inheritance'], title:'Inheritance', explain:'Inheritance lets one class (child) reuse fields and methods from another class (parent), and add or override behaviour of its own.', example:'class Car extends Vehicle — Car automatically gets `speed` and `move()` from Vehicle, and can add its own `honk()` method.', points:['Promotes code reuse — you don\'t rewrite shared logic in every class.','The child class is called a subclass; the parent is called a superclass.','Supports "is-a" relationships, e.g. a Car is a Vehicle.'], practice:'Give one real-world "is-a" relationship that inheritance could model.' },
+  { kw:['polymorphism'], title:'Polymorphism', explain:'Polymorphism means the same method call can behave differently depending on the object that receives it — usually through method overriding.', example:'Both `Dog` and `Cat` override a `makeSound()` method from a common `Animal` class; calling `animal.makeSound()` produces different output depending on the actual object.', points:['Two main types: compile-time (overloading) and run-time (overriding).','Lets you write code that works on a general type while behaving correctly for each specific type.','Commonly used with inheritance and interfaces.'], practice:'What\'s the difference between overloading and overriding?' },
+  { kw:['abstraction'], title:'Abstraction', explain:'Abstraction means exposing only the essential features of something and hiding the complex implementation behind a simple interface.', example:'When you call `list.sort()`, you don\'t need to know which sorting algorithm runs internally — the complexity is hidden behind one simple method.', points:['Achieved through abstract classes and interfaces in most OOP languages.','Focuses on "what" an object does, not "how" it does it.','Reduces complexity for whoever is using the class.'], practice:'How is abstraction different from encapsulation?' },
+  { kw:['oop','object oriented','object-oriented'], title:'Object-Oriented Programming (OOP)', explain:'OOP is a programming style built around objects — real-world entities that bundle data and behaviour together. It rests on four pillars: encapsulation, inheritance, polymorphism, and abstraction.', example:'Modelling a library system as `Book`, `Member`, and `Library` classes — each with its own data and methods — instead of one giant script.', points:['The four pillars: encapsulation, inheritance, polymorphism, abstraction.','A "class" is a blueprint; an "object" is an actual instance created from it.','Popular OOP languages: Java, C++, Python, C#.'], practice:'Name the four pillars of OOP in one line.' },
+  { kw:['linked list'], title:'Linked List', explain:'A linked list stores elements as nodes, where each node holds a value and a pointer to the next node. Unlike arrays, elements are not stored in contiguous memory.', example:'Inserting a new node in the middle only means updating two pointers — no shifting of other elements, unlike in an array.', points:['Insertion/deletion at the front is O(1), unlike an array.','No random access — reaching the nth node takes O(n) time.','Variants include singly, doubly, and circular linked lists.'], practice:'Why is inserting into a linked list often faster than inserting into an array?' },
+  { kw:['array','arrays'], title:'Arrays', explain:'An array stores a fixed-size collection of elements of the same type in contiguous memory, so each element can be accessed instantly using its index.', example:'`marks[3]` jumps straight to the 4th element in constant time, but inserting a new element in the middle requires shifting all later elements.', points:['Access by index is O(1) — the fastest possible.','Size is fixed once created (in most languages), unlike a linked list.','Good default choice when you mostly read data rather than insert/delete often.'], practice:'Why is array access faster than linked list access?' },
+  { kw:['stack'], title:'Stack', explain:'A stack is a Last-In-First-Out (LIFO) structure — the last element added is the first one removed. Core operations are push (add) and pop (remove).', example:'The "undo" feature in an editor is a stack — each action is pushed on, and undo pops the most recent one off first.', points:['Push and pop both run in O(1) time.','Used in function call management (the "call stack"), undo features, and expression evaluation.','No random access — you can only reach the top element.'], practice:'Why is browser "back button" history a good real-world stack example?' },
+  { kw:['queue'], title:'Queue', explain:'A queue is a First-In-First-Out (FIFO) structure — the first element added is the first one removed. Core operations are enqueue (add) and dequeue (remove).', example:'A print queue processes documents in the order they were sent — the first document printed is the first one you sent.', points:['Enqueue and dequeue both run in O(1) time with a proper implementation.','Used in task scheduling, printer queues, and breadth-first search (BFS).','A circular queue reuses freed space to avoid wasting memory.'], practice:'Why does BFS use a queue instead of a stack?' },
+  { kw:['recursion'], title:'Recursion', explain:'Recursion is when a function calls itself to solve a smaller version of the same problem, until it reaches a base case that stops the calls.', example:'`factorial(n) = n * factorial(n-1)`, with the base case `factorial(0) = 1` stopping the chain of calls.', points:['Every recursive function needs a base case, or it will never stop (infinite recursion).','Each call is added to the call stack, so deep recursion can cause a stack overflow.','Often used for trees, backtracking, and divide-and-conquer algorithms.'], practice:'What happens if a recursive function has no base case?' },
+  { kw:['time complexity','big o','big-o','asymptotic'], title:'Time Complexity (Big-O)', explain:'Big-O notation describes how the runtime of an algorithm grows as the input size grows, ignoring constant factors — it tells you the worst-case growth trend.', example:'A single loop over n items is O(n); a nested loop comparing every pair is O(n²); binary search on a sorted array is O(log n).', points:['Big-O describes growth rate, not exact runtime in seconds.','Common orders, fastest to slowest: O(1), O(log n), O(n), O(n log n), O(n²).','Helps compare algorithms independent of hardware or input size.'], practice:'Which is faster for large n: O(n log n) or O(n²)?' },
+  { kw:['sorting','bubble sort','merge sort','quick sort'], title:'Sorting Algorithms', explain:'Sorting arranges data in order. Simple algorithms like bubble sort are easy to understand but slow (O(n²)); efficient ones like merge sort and quick sort run in O(n log n) on average by dividing the problem into smaller pieces.', example:'Merge sort splits the array in half repeatedly, sorts each half, then merges them back together in order.', points:['Bubble sort: O(n²), simple but slow — mainly used for teaching.','Merge sort: O(n log n), stable, but uses extra memory.','Quick sort: O(n log n) on average, in-place, but worst case O(n²).'], practice:'Why is merge sort usually preferred over bubble sort for large datasets?' },
+  { kw:['binary search tree','bst','tree'], title:'Binary Search Tree (BST)', explain:'A BST is a tree where every node has at most two children, and for every node, values in the left subtree are smaller and values in the right subtree are larger.', example:'Searching for a value in a balanced BST takes O(log n) time because each comparison eliminates half the remaining nodes.', points:['In-order traversal of a BST visits nodes in sorted order.','A skewed (unbalanced) BST degrades to O(n), like a linked list.','Balanced variants (AVL, Red-Black trees) keep operations at O(log n).'], practice:'What happens to search time if a BST becomes completely skewed?' },
+  { kw:['deadlock'], title:'Deadlock', explain:'A deadlock happens when two or more processes are each waiting for a resource the other holds, so none of them can proceed. Four conditions must hold together: mutual exclusion, hold-and-wait, no preemption, and circular wait.', example:'Process A holds Printer and waits for Scanner; Process B holds Scanner and waits for Printer — neither can continue.', points:['All four conditions (mutual exclusion, hold-and-wait, no preemption, circular wait) must hold for a deadlock to occur.','Prevention strategies include requesting all resources at once or imposing a strict resource order.','Different from "starvation," where a process just keeps waiting but isn\'t permanently blocked.'], practice:'Name one of the four conditions required for a deadlock.' },
+  { kw:['process and a thread','process vs thread','process','thread'], title:'Process vs Thread', explain:'A process is an independent program in execution with its own memory space. A thread is a lighter unit of execution inside a process that shares the process\'s memory with other threads.', example:'Opening two separate apps creates two processes; a single video-editing app using multiple threads to render preview and play audio at once is multithreading.', points:['Processes are isolated from each other; threads within a process share memory.','Creating a thread is cheaper (faster, less memory) than creating a process.','A crash in one process usually doesn\'t affect another; a crash in one thread can affect the whole process.'], practice:'Why is creating a thread usually faster than creating a process?' },
+  { kw:['scheduling','cpu scheduling'], title:'CPU Scheduling', explain:'CPU scheduling decides which process in the ready queue gets the CPU next. Common algorithms include FCFS (first come first served), SJF (shortest job first), and Round Robin (fixed time slices).', example:'Round Robin gives each process a fixed 20ms slice in turn, which keeps the system responsive for interactive use.', points:['FCFS is simple but can cause long waits (the "convoy effect").','SJF minimizes average waiting time but needs to predict job length.','Round Robin is fair and responsive — a good fit for interactive systems.'], practice:'Why is Round Robin often preferred for a desktop OS over FCFS?' },
+  { kw:['paging','virtual memory'], title:'Paging & Virtual Memory', explain:'Paging divides memory into fixed-size blocks called pages, letting the OS load only the needed pages into RAM while the rest stays on disk — this is what makes virtual memory possible.', example:'A 2GB program can run on a machine with 1GB RAM because only the currently used pages are kept in physical memory.', points:['Pages and frames are the same fixed size, which avoids external fragmentation.','A "page fault" occurs when a needed page isn\'t currently in RAM and must be loaded from disk.','Virtual memory lets programs use more memory than physically exists.'], practice:'What is a page fault, in one sentence?' },
+  { kw:['normalization','normal form'], title:'Database Normalization', explain:'Normalization organizes tables to reduce data redundancy and avoid update anomalies, by progressively applying rules called normal forms (1NF, 2NF, 3NF, and beyond).', example:'Instead of repeating a student\'s department name in every course row, normalization splits it into a separate Department table linked by an ID.', points:['1NF removes repeating groups; 2NF removes partial dependencies; 3NF removes transitive dependencies.','Reduces redundancy, but can require more joins when reading data.','Over-normalizing can hurt performance — real systems sometimes denormalize deliberately.'], practice:'What problem does normalization mainly try to prevent?' },
+  { kw:['acid'], title:'ACID Properties', explain:'ACID describes four guarantees a database transaction should have: Atomicity (all-or-nothing), Consistency (valid state to valid state), Isolation (transactions don\'t interfere), and Durability (committed data survives a crash).', example:'A bank transfer either fully deducts from one account and credits another, or does neither — never a partial transfer, thanks to atomicity.', points:['Atomicity: all steps succeed, or none do.','Isolation: concurrent transactions don\'t see each other\'s half-finished work.','Durability: once committed, data survives even a power failure.'], practice:'Which ACID property guarantees a completed transaction survives a crash?' },
+  { kw:['indexing','index'], title:'Database Indexing', explain:'An index is an extra data structure (often a B-tree) built on a column that lets the database find rows quickly without scanning the whole table.', example:'Searching for a student by roll number is near-instant with an index, versus checking every row one by one without it.', points:['Speeds up SELECT queries dramatically on large tables.','Slightly slows down INSERT/UPDATE/DELETE, since the index must also be updated.','Best added on columns you search or filter by often.'], practice:'Why shouldn\'t you index every single column in a table?' },
+  { kw:['join','joins','sql join'], title:'SQL Joins', explain:'A join combines rows from two or more tables based on a related column. INNER JOIN returns only matching rows; LEFT JOIN returns all rows from the left table plus matches from the right.', example:'Joining a Students table with an Enrollments table on student_id lists every student alongside the courses they\'ve enrolled in.', points:['INNER JOIN returns only rows that match in both tables.','LEFT JOIN keeps all rows from the left table even without a match.','Joins rely on primary key / foreign key relationships between tables.'], practice:'What\'s the key difference between INNER JOIN and LEFT JOIN?' },
+  { kw:['osi model','osi layer'], title:'OSI Model', explain:'The OSI model breaks networking into 7 layers — Physical, Data Link, Network, Transport, Session, Presentation, and Application — each handling a specific part of communication.', example:'When you load a webpage, HTTP works at the Application layer while TCP works at the Transport layer beneath it.', points:['7 layers, bottom to top: Physical, Data Link, Network, Transport, Session, Presentation, Application.','Each layer only talks to the layers directly above and below it.','A conceptual model — real-world networking (TCP/IP) simplifies it into fewer layers.'], practice:'Which OSI layer is TCP part of?' },
+  { kw:['tcp vs udp','tcp','udp'], title:'TCP vs UDP', explain:'TCP is connection-oriented and guarantees reliable, ordered delivery by acknowledging packets and resending lost ones. UDP is connectionless, faster, and does not guarantee delivery or order.', example:'File downloads and web pages use TCP for reliability; live video calls and online games often use UDP because speed matters more than the occasional lost packet.', points:['TCP: reliable, ordered, but slower due to acknowledgments and retransmission.','UDP: fast, low overhead, but packets can be lost or arrive out of order.','Choice depends on the use case — correctness (TCP) vs speed (UDP).'], practice:'Why might a live video call prefer UDP over TCP?' },
+  { kw:['dns'], title:'DNS (Domain Name System)', explain:'DNS translates human-readable domain names into IP addresses that computers use to locate each other on a network.', example:'Typing "example.com" triggers a DNS lookup that resolves it to an IP address like 93.184.216.34 before your browser connects.', points:['Works like the internet\'s phone book — names in, IP addresses out.','Results are cached (temporarily stored) to speed up repeat lookups.','If DNS fails, you\'d have to remember raw IP addresses to visit any site.'], practice:'What would browsing the web be like without DNS?' },
+  { kw:['http','https'], title:'HTTP vs HTTPS', explain:'HTTP is the protocol used to transfer web content between browser and server. HTTPS is the same protocol secured with TLS/SSL encryption, so data can\'t be read or tampered with in transit.', example:'Entering a password on an HTTPS site encrypts it before sending, while the same data on plain HTTP would travel in readable form.', points:['HTTPS encrypts data using TLS/SSL certificates.','Browsers show a padlock icon for HTTPS sites to indicate a secure connection.','Sites handling passwords or payments should always use HTTPS.'], practice:'Why is entering a password on an HTTP-only site risky?' }
+];
+
+function findAnswer(question){
+  const q = question.toLowerCase();
+  for(const entry of KB){
+    if(entry.kw.some(k => q.includes(k))) return entry;
+  }
+  return null;
+}
+
+let historyData = [];
+
+function askAssistant(){
+  const input = document.getElementById('assist-input');
+  const question = input.value.trim();
+  if(!question) return;
+  renderAnswer(question);
+  input.value = '';
+}
+function quickAsk(q){
+  document.getElementById('assist-input').value = q;
+  renderAnswer(q);
+}
+
+function renderAnswer(question){
+  const match = findAnswer(question);
+  const slot = document.getElementById('answer-slot');
+
+  let html;
+  if(match){
+    html = `
+      <div class="card answer-card">
+        <div class="kicker">Simulated prototype response — not a real Claude API answer</div>
+        <h3>${escapeHtml(match.title)}</h3>
+        <div class="answer-block">
+          <h5>1. Simple explanation</h5>
+          <p>${escapeHtml(match.explain)}</p>
+        </div>
+        <div class="answer-block">
+          <h5>2. Real-world example</h5>
+          <p>${escapeHtml(match.example)}</p>
+        </div>
+        <div class="answer-block">
+          <h5>3. Important points</h5>
+          <ul class="answer-points">
+            ${match.points.map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="answer-block answer-practice">
+          <h5>4. Practice question</h5>
+          <p>${escapeHtml(match.practice)}</p>
+        </div>
+      </div>`;
+  } else {
+    html = `
+      <div class="card answer-card" style="border-left-color:var(--accent);">
+        <div class="kicker" style="color:var(--accent-dark);">Simulated prototype response — not a real Claude API answer</div>
+        <h3>Here's a way to approach it</h3>
+        <div class="answer-block">
+          <h5>Simple explanation</h5>
+          <p>I don't have a specific match for "${escapeHtml(question)}" in this prototype's sample knowledge base. In a full version, this would call the Claude API for a real, tailored answer. For now, try breaking the topic into: what it is, why it matters, and one small example — or ask about a core topic like DBMS, OOP, recursion, deadlock, normalization, or TCP vs UDP.</p>
+        </div>
+      </div>`;
+  }
+  slot.innerHTML = html;
+
+  historyData.unshift({q: question, t: new Date()});
+  state.historyCount = historyData.length;
+  renderHistory();
+}
+
+function renderHistory(){
+  const list = document.getElementById('history-list');
+  if(historyData.length === 0){
+    list.innerHTML = '<div class="empty-note">Your questions from this session will appear here.</div>';
+    return;
+  }
+  list.innerHTML = historyData.slice(0,8).map(h => `
+    <div class="card history-item" onclick="renderAnswer(${JSON.stringify(h.q)})">
+      <div class="q">${escapeHtml(h.q)}</div>
+      <div class="t">${h.t.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+/* ================= STUDY PLANNER ================= */
+let subjectRowId = 0;
+const defaultSubjects = [
+  { name:'Data Structures & Algorithms', priority:'High' },
+  { name:'Operating Systems', priority:'Medium' },
+  { name:'Database Management Systems', priority:'Medium' }
+];
+
+function addSubjectRow(name='', priority='Medium'){
+  subjectRowId++;
+  const id = 'srow-' + subjectRowId;
+  const wrap = document.getElementById('subject-rows');
+  const row = document.createElement('div');
+  row.className = 'subject-row';
+  row.id = id;
+  row.innerHTML = `
+  <input type="text" placeholder="Subject name" value="${escapeHtml(name)}">
+    <select>
+      <option ${priority==='High'?'selected':''}>High</option>
+      <option ${priority==='Medium'?'selected':''}>Medium</option>
+      <option ${priority==='Low'?'selected':''}>Low</option>
+    </select>
+    <button class="remove-btn" onclick="removeSubjectRow('${id}')" aria-label="Remove subject">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>`;
+  wrap.appendChild(row);
+  syncSubjectCount();
+}
+function removeSubjectRow(id){
+  const el = document.getElementById(id);
+  if(el) el.remove();
+  syncSubjectCount();
+}
+function syncSubjectCount(){
+  state.subjectsCount = document.querySelectorAll('#subject-rows .subject-row').length;
+  updateDashboardStats();
+}
+const WEIGHTS = { High: 3, Medium: 2, Low: 1 };
+const PRIORITY_TAG_CLASS = { High:'tag-high', Medium:'tag-medium', Low:'tag-low' };
+
+function generateSchedule() {
+  const rows = Array.from(
+    document.querySelectorAll('#subject-rows .subject-row')
+  );
+
+  const subjects = rows
+    .map(row => {
+      const input = row.querySelector('input');
+      const select = row.querySelector('select');
+
+      return {
+        name: input ? input.value.trim() : '',
+        priority: select ? select.value : 'Medium'
+      };
+    })
+    .filter(subject => subject.name.length > 0);
+
+  const hoursInput = document.getElementById('planner-hours');
+  const startInput = document.getElementById('planner-start');
+  const output = document.getElementById('schedule-output');
+
+  const hours = Number(hoursInput.value);
+  const startStr = startInput.value || '16:00';
+
+  if (subjects.length === 0 || !Number.isFinite(hours) || hours <= 0) {
+    output.innerHTML = `
+      <div class="empty-note">
+        Add at least one subject and enter valid study hours.
+      </div>
+    `;
+    return;
+  }
+
+  const totalMinutes = Math.round(hours * 60);
+  const breakCount = Math.max(0, subjects.length - 1);
+  const breakMinutes = breakCount * 10;
+  const minimumMinutes = subjects.length * 20 + breakMinutes;
+
+  if (totalMinutes < minimumMinutes) {
+    output.innerHTML = `
+      <div class="empty-note">
+        You need at least ${minimumMinutes} minutes for
+        ${subjects.length} subject(s). Increase your available hours
+        or reduce the number of subjects.
+      </div>
+    `;
+    return;
+  }
+
+  const weights = {
+    High: 3,
+    Medium: 2,
+    Low: 1
+  };
+
+  const totalWeight = subjects.reduce(
+    (sum, subject) => sum + (weights[subject.priority] || 2),
+    0
+  );
+
+  const availableStudyMinutes = totalMinutes - breakMinutes;
+
+  const allocations = subjects.map(subject => ({
+    ...subject,
+    minutes: Math.max(
+      20,
+      Math.floor(
+        availableStudyMinutes *
+        ((weights[subject.priority] || 2) / totalWeight)
+      )
+    )
+  }));
+
+  let allocatedTotal = allocations.reduce(
+    (sum, subject) => sum + subject.minutes,
+    0
+  );
+
+  let difference = availableStudyMinutes - allocatedTotal;
+
+  while (difference !== 0) {
+    let index;
+
+    if (difference > 0) {
+      index = allocations.length - 1;
+      allocations[index].minutes++;
+      difference--;
+    } else {
+      index = allocations.findIndex(subject => subject.minutes > 20);
+
+      if (index === -1) break;
+
+      allocations[index].minutes--;
+      difference++;
+    }
+  }
+
+  const studyBlocks = [];
+
+  allocations.forEach(subject => {
+    let remaining = subject.minutes;
+
+    while (remaining > 0) {
+      const sessionMinutes = Math.min(45, remaining);
+
+      studyBlocks.push({
+        type: 'study',
+        name: subject.name,
+        priority: subject.priority,
+        minutes: sessionMinutes
+      });
+
+      remaining -= sessionMinutes;
+    }
+  });
+
+  const timelineBlocks = [];
+
+  studyBlocks.forEach((block, index) => {
+    timelineBlocks.push(block);
+
+    if (index < studyBlocks.length - 1) {
+      timelineBlocks.push({
+        type: 'break',
+        name: 'Short break',
+        minutes: 10
+      });
+    }
+  });
+
+  const [startHour, startMinute] = startStr.split(':').map(Number);
+  let cursor = startHour * 60 + startMinute;
+
+  const timedBlocks = timelineBlocks.map(block => {
+    const start = cursor;
+    const end = cursor + block.minutes;
+
+    cursor = end;
+
+    return {
+      ...block,
+      start,
+      end
+    };
+  });
+
+  function formatTime(minutes) {
+    const hour = Math.floor(minutes / 60) % 24;
+    const minute = minutes % 60;
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const hour12 = hour % 12 || 12;
+
+    return `${hour12}:${String(minute).padStart(2, '0')} ${period}`;
+  }
+
+  const focusedMinutes = studyBlocks.reduce(
+    (sum, block) => sum + block.minutes,
+    0
+  );
+
+  const totalBreakMinutes = timedBlocks
+    .filter(block => block.type === 'break')
+    .reduce((sum, block) => sum + block.minutes, 0);
+
+  output.innerHTML = `
+    <div class="schedule-summary">
+      <div class="item">
+        <div class="n">${studyBlocks.length}</div>
+        <div class="l">Study sessions</div>
+      </div>
+
+      <div class="item">
+        <div class="n">${focusedMinutes}m</div>
+        <div class="l">Focused study time</div>
+      </div>
+
+      <div class="item">
+        <div class="n">${totalBreakMinutes}m</div>
+        <div class="l">Break time</div>
+      </div>
+
+      <div class="item">
+        <div class="n">${formatTime(cursor)}</div>
+        <div class="l">Finish time</div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      ${timedBlocks.map(block => `
+        <div class="tl-item ${block.type === 'break' ? 'break' : ''}">
+          <div class="tl-dot"></div>
+
+          <div class="tl-time">
+            ${formatTime(block.start)} – ${formatTime(block.end)}
+          </div>
+
+          <div class="tl-title">
+            ${escapeHtml(block.name)}
+
+            ${
+              block.type === 'study'
+                ? `
+                  <span class="tl-tag ${PRIORITY_TAG_CLASS[block.priority]}">
+                    ${escapeHtml(block.priority)}
+                  </span>
+                `
+                : ''
+            }
+          </div>
+
+          <div class="tl-meta">
+            ${block.minutes} min
+            ${block.type === 'break'
+              ? ' · recharge'
+              : ' · focused study'}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const statHours = document.getElementById('stat-hours');
+
+  if (statHours) {
+    statHours.textContent = hours;
+  }
+
+  if (typeof updateDashboardStats === 'function') {
+    updateDashboardStats();
+  }
+}
+
+/* ================= INTERVIEW PREP ================= */
+const QUESTION_BANK = {
+  DSA: [
+    { q:'What is the time complexity of binary search, and why?', a:'Binary search runs in O(log n) because each comparison eliminates half of the remaining search space. Starting with n elements, after k comparisons only n/2^k elements remain, so it takes about log₂(n) steps to reach a single element.' },
+    { q:'How does a hash table achieve average O(1) lookup?', a:'A hash table applies a hash function to a key to compute an index directly into an underlying array, so retrieval doesn\'t require searching. Average-case O(1) holds when the hash function distributes keys evenly and collisions are handled well (e.g. chaining or open addressing); worst case degrades to O(n) with many collisions.' },
+    { q:'What is the difference between BFS and DFS?', a:'BFS (Breadth-First Search) explores a graph level by level using a queue, which is ideal for finding the shortest path in an unweighted graph. DFS (Depth-First Search) explores as far as possible down one branch before backtracking, using a stack or recursion, and is useful for tasks like detecting cycles or topological sorting.' },
+    { q:'What is dynamic programming, and when should you use it?', a:'Dynamic programming solves problems by breaking them into overlapping subproblems, solving each subproblem once, and storing (memoizing) the result to avoid recomputation. Use it when a problem has optimal substructure and overlapping subproblems, such as computing Fibonacci numbers, the knapsack problem, or edit distance.' },
+    { q:'Explain the difference between a stack overflow and a memory leak.', a:'A stack overflow happens when too many nested function calls (often from uncontrolled recursion) exceed the call stack\'s size limit, crashing the program. A memory leak happens when a program keeps allocating memory (usually on the heap) without releasing it, gradually consuming available memory even though it\'s no longer needed.' }
+  ],
+  OOP: [
+    { q:'What are the four pillars of OOP?', a:'Encapsulation (bundling data with the methods that operate on it and hiding internals), Inheritance (reusing and extending behaviour from a parent class), Polymorphism (the same call behaving differently depending on the object), and Abstraction (exposing only essential details through a simple interface).' },
+    { q:'What is the difference between method overloading and overriding?', a:'Overloading means defining multiple methods with the same name but different parameters within the same class — resolved at compile time. Overriding means a subclass provides its own implementation of a method already defined in its parent class — resolved at runtime based on the actual object type.' },
+    { q:'What is an abstract class, and how is it different from an interface?', a:'An abstract class can have both implemented methods and abstract (unimplemented) ones, and a class can extend only one abstract class. An interface traditionally only declares method signatures with no implementation, and a class can implement multiple interfaces — making interfaces useful for defining a contract across unrelated classes.' },
+    { q:'What is constructor overloading?', a:'Constructor overloading means a class has multiple constructors with different parameter lists, letting you create objects in different ways — for example, a Rectangle class with one constructor taking width and height, and another taking just a single side length for a square.' }
+  ],
+  DBMS: [
+    { q:'What is normalization, and why is it important?', a:'Normalization organizes database tables to reduce redundancy and prevent update, insert, and delete anomalies, typically by progressively applying normal forms (1NF, 2NF, 3NF). It\'s important because it keeps data consistent — you update a fact like a customer\'s address in exactly one place, not several repeated copies.' },
+    { q:'What are ACID properties in a database transaction?', a:'Atomicity ensures a transaction either fully completes or has no effect at all. Consistency ensures the database moves from one valid state to another. Isolation ensures concurrent transactions don\'t interfere with each other\'s intermediate results. Durability ensures that once a transaction commits, it survives even a system crash.' },
+    { q:'What is the difference between a primary key and a foreign key?', a:'A primary key uniquely identifies each row in its own table and cannot be null or duplicated. A foreign key is a column in one table that references the primary key of another table, used to enforce a relationship between the two tables.' },
+    { q:'What is an index, and what is the trade-off of using one?', a:'An index is an auxiliary data structure (commonly a B-tree) built on one or more columns that speeds up lookups and searches dramatically. The trade-off is that indexes take extra storage and slow down writes (inserts, updates, deletes) slightly, since the index has to be updated too.' }
+  ],
+  OS: [
+    { q:'What is the difference between a process and a thread?', a:'A process is an independent, isolated program in execution with its own memory space. A thread is a lighter-weight unit of execution within a process that shares that process\'s memory with other threads in the same process, making thread creation and context-switching cheaper than process creation.' },
+    { q:'What causes a deadlock, and how can it be prevented?', a:'A deadlock occurs when four conditions hold simultaneously: mutual exclusion, hold-and-wait, no preemption, and circular wait among processes competing for resources. It can be prevented by breaking any one of these conditions — for example, by requesting all needed resources at once, imposing a strict resource-ordering to avoid circular wait, or allowing preemption.' },
+    { q:'What is the difference between paging and segmentation?', a:'Paging divides memory into fixed-size blocks (pages) that don\'t need to correspond to logical program units, which avoids external fragmentation. Segmentation divides memory into variable-sized segments that map to logical units of a program (like code, stack, and data), which is more intuitive but can suffer from external fragmentation.' },
+    { q:'What is a race condition?', a:'A race condition occurs when two or more threads or processes access shared data concurrently and the final outcome depends on the unpredictable timing of their execution, which can lead to inconsistent or incorrect results. It\'s typically prevented using synchronization tools like locks, mutexes, or semaphores.' }
+  ],
+  Networks: [
+    { q:'What is the difference between TCP and UDP?', a:'TCP is connection-oriented and guarantees reliable, ordered delivery through acknowledgments and retransmissions, making it suited for file transfers and web browsing. UDP is connectionless and doesn\'t guarantee delivery or order, but has lower overhead, making it suited for real-time applications like video calls or online gaming.' },
+    { q:'What happens when you type a URL into a browser and press Enter?', a:'At a high level: the browser first does a DNS lookup to resolve the domain to an IP address, then establishes a TCP connection (and a TLS handshake if HTTPS) with the server, sends an HTTP request, and the server responds with the page content, which the browser then renders.' },
+    { q:'What is the difference between a hub, a switch, and a router?', a:'A hub simply broadcasts incoming data to every connected device, with no intelligence. A switch learns which device is on which port and forwards data only to the intended recipient within a local network. A router connects different networks together (like your home network to the internet) and directs data based on IP addresses.' }
+  ],
+  HR: [
+    { q:'Tell me about a challenging project you worked on.', a:'A strong answer uses the STAR method — Situation, Task, Action, Result. Briefly set the context, describe your specific responsibility, explain the concrete actions you took (especially any technical decisions), and close with a measurable or clearly stated outcome.' },
+    { q:'How do you handle disagreements in a team project?', a:'A good answer shows you listen to understand the other perspective first, focus the discussion on the problem rather than the person, and are willing to back a decision with data or a small experiment when opinions differ. Mentioning a real example makes the answer far more convincing than a general statement.' },
+    { q:'Why do you want to work at our company?', a:'Avoid generic praise. A strong answer connects something specific about the company (its products, engineering culture, or a problem it\'s solving) to your own skills and interests, showing you\'ve done real research rather than sending the same answer everywhere.' }
+  ]
+};
+const ALL_QUESTIONS = Object.entries(QUESTION_BANK).flatMap(([cat, qs]) => qs.map((item, i) => ({ id: cat+'-'+i, cat, ...item })));
+
+let activeFilter = 'All';
+const CATEGORIES = ['All', ...Object.keys(QUESTION_BANK)];
+
+function renderFilters(){
+  const row = document.getElementById('filter-row');
+  row.innerHTML = CATEGORIES.map(c => `
+    <span class="chip ${c===activeFilter?'active':''}" onclick="setFilter('${c}')">${c}</span>
+  `).join('');
+}
+function setFilter(c){
+  activeFilter = c;
+  renderFilters();
+  renderQuestions();
+}
+
+function renderQuestions(){
+  const list = document.getElementById('q-list');
+  const items = ALL_QUESTIONS.filter(q => activeFilter === 'All' || q.cat === activeFilter);
+  list.innerHTML = items.map(item => {
+    const practiced = state.interviewPracticed.has(item.id);
+    return `
+    <div class="card q-card ${practiced ? 'practiced' : ''}" id="card-${item.id}">
+      <button class="q-head" onclick="toggleQuestion('${item.id}')">
+        <span class="q-check ${practiced ? 'checked' : ''}" onclick="event.stopPropagation(); togglePracticed('${item.id}')" role="checkbox" aria-checked="${practiced}" aria-label="Mark as practiced">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <span class="q-head-main">
+          <span class="q-cat">${item.cat}</span>
+          <span class="q-title">${escapeHtml(item.q)}</span>
+        </span>
+        <svg class="q-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="q-body"><p>${escapeHtml(item.a)}</p></div>
+    </div>`;
+  }).join('');
+  updateProgress();
+}
+
+function toggleQuestion(id){
+  document.getElementById('card-' + id).classList.toggle('open');
+}
+function togglePracticed(id){
+  if(state.interviewPracticed.has(id)) state.interviewPracticed.delete(id);
+  else state.interviewPracticed.add(id);
+  renderQuestions();
+  updateDashboardStats();
+}
+function updateProgress(){
+  const total = ALL_QUESTIONS.length;
+  const done = state.interviewPracticed.size;
+  document.getElementById('progress-fill').style.width = (total ? (done/total*100) : 0) + '%';
+  document.getElementById('progress-text').textContent = `${done} of ${total}`;
+}
+
+/* ================= INIT =================
+   Everything below only RUNS after every const/function above it has
+   already been defined, because it sits at the very bottom of the
+   script. This avoids "Cannot access ... before initialization" errors
+   caused by calling a function that reads a later const too early. */
+document.querySelectorAll('.nav-item, .tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> goTo(btn.dataset.view));
+});
+document.getElementById('student-name').addEventListener('input', ()=>{});
+
+setGreeting();
+newTip();
+
+defaultSubjects.forEach(s => addSubjectRow(s.name, s.priority)); // needs WEIGHTS/ALL_QUESTIONS to exist first
+
+renderFilters();
+renderQuestions();
+updateDashboardStats();
+</script>
+</body>
+</html>
