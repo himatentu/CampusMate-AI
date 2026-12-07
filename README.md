@@ -8,7 +8,7 @@ CampusMate AI is a browser-based study companion prototype for computer science 
 
 ## Live Demo
 
-Try CampusMate AI at [campus-mate-ai.vercel.app](https://campus-mate-ai.vercel.app/).
+Try CampusMate AI at [https://campusmate-ai-olive.vercel.app/](https://campus-mate-ai.vercel.app/).
 
 > **Prototype notice:** The “AI” assistant is a simulated, local keyword-matching demo. It does not call Claude or another AI service. The application has no backend, and user activity is not saved across page reloads.
 
